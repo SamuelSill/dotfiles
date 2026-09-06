@@ -136,11 +136,27 @@ map('n', '<C-k>', '<C-w>k', { desc = 'Focus window above' })
 map('n', '<C-l>', '<C-w>l', { desc = 'Focus window right' })
 -- Resize shadows the focus maps: same ctrl+hjkl, plus shift. Distinguishing
 -- ctrl+shift+letter from plain ctrl+letter needs the kitty keyboard protocol,
--- and kitty.conf has to no_op these four or kitty swallows them first.
-map('n', '<C-S-h>', '<cmd>vertical resize -4<cr>', { desc = 'Window narrower' })
-map('n', '<C-S-l>', '<cmd>vertical resize +4<cr>', { desc = 'Window wider' })
-map('n', '<C-S-j>', '<cmd>resize -2<cr>',          { desc = 'Window shorter' })
-map('n', '<C-S-k>', '<cmd>resize +2<cr>',          { desc = 'Window taller' })
+-- and kitty.conf has to no_op them or kitty swallows them first.
+--
+-- The key drags the separator the way it points, whichever side of the split
+-- the cursor sits on: a window with a neighbour that way grows, one without it
+-- (the separator is then behind it) shrinks. Resizing the current window by a
+-- fixed sign instead feels inverted from one of the two sides.
+do
+  local function drag_separator(direction, amount)
+    local vertical = direction == 'h' or direction == 'l'
+    return function()
+      local has_neighbour = vim.fn.winnr(direction) ~= vim.fn.winnr()
+      local delta = (has_neighbour and '+' or '-') .. amount
+      vim.cmd((vertical and 'vertical resize ' or 'resize ') .. delta)
+    end
+  end
+
+  map('n', '<C-S-h>', drag_separator('h', 4), { desc = 'Drag window separator left' })
+  map('n', '<C-S-l>', drag_separator('l', 4), { desc = 'Drag window separator right' })
+  map('n', '<C-S-j>', drag_separator('j', 2), { desc = 'Drag window separator down' })
+  map('n', '<C-S-k>', drag_separator('k', 2), { desc = 'Drag window separator up' })
+end
 -- 'd' for distribute: ctrl+shift+e is kitty's URL hints, worth keeping.
 map('n', '<C-S-d>', '<C-w>=',                      { desc = 'Equalize window sizes' })
 
