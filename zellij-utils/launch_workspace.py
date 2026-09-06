@@ -2,10 +2,11 @@
 """Open a workspace — a pane layout plus the command that prepares it — in a zellij tab.
 
 Workspaces are declared in the JSON files listed in $ZELLIJ_WORKSPACES_CONFIG
-(colon-separated), each a list of {name, layout, setup} entries. `layout` names a
-zellij layout file holding just the pane arrangement, and `setup` runs in every pane
-before its own command — typically to cd somewhere — so one layout serves many
-workspaces.
+(colon-separated), each a list of {name, layout, setup, preview} entries. `layout`
+names a zellij layout file holding just the pane arrangement, and `setup` runs in
+every pane before its own command — typically to cd somewhere — so one layout serves
+many workspaces. `preview` is a command whose output is shown beside the workspace's
+name in the picker.
 
 The layout is not handed to zellij as-is: `zellij action new-tab --layout` ignores
 the session's default_tab_template, which would drop the status bar, so the panes
@@ -18,6 +19,7 @@ import shlex
 import subprocess
 import sys
 import tempfile
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 import layout_kdl as kdl
@@ -203,6 +205,7 @@ def load_workspaces():
                 "layout": layout if layout.is_absolute() else path.parent / layout,
                 "tab": entry.get("tab", name),
                 "setup": entry.get("setup", ""),
+                "preview": entry.get("preview", ""),
             }
 
     if not workspaces:
@@ -240,20 +243,54 @@ def preview(workspace):
     print(layout_preview.diagram(nodes, width, max(MINIMUM_PREVIEW_LINES, height - 4)))
 
 
+def preview_output(workspace):
+    """What the workspace's `preview` command says, run through its own setup.
+
+    The last output line wins: an interactive shell may greet before it obeys.
+    The shell is cut off from the terminal — an interactive one that keeps it would
+    grab it back from the picker, suspending the whole pane on a tty signal.
+    """
+    if not workspace["preview"]:
+        return ""
+
+    script = " && ".join(filter(None, [workspace["setup"], workspace["preview"]]))
+    result = subprocess.run([SHELL, SHELL_FLAGS, script], stdin=subprocess.DEVNULL,
+                            capture_output=True, text=True, start_new_session=True)
+    lines = [line.strip() for line in result.stdout.splitlines() if line.strip()]
+
+    return lines[-1] if lines else ""
+
+
+def listing(workspaces):
+    """The picker's lines: each workspace's name, then what its preview command said."""
+    with ThreadPoolExecutor() as pool:
+        outputs = list(pool.map(preview_output, workspaces))
+
+    width = max(len(workspace["name"]) for workspace in workspaces)
+    lines = []
+    for workspace, output in zip(workspaces, outputs):
+        name = workspace["name"]
+        lines.append(f"{name.ljust(width)}  {SUBDUED}{output}{RESET}" if output
+                     else name)
+
+    return lines
+
+
 def pick(workspaces):
     command = [
         "fzf",
         "--prompt=workspace> ",
         "--height=100%",
+        "--ansi",
         "--preview", f"{shlex.quote(sys.executable)} "
-                     f"{shlex.quote(str(Path(__file__).resolve()))} --preview {{}}",
+                     f"{shlex.quote(str(Path(__file__).resolve()))} --preview {{1}}",
         "--preview-window=right:65%",
         "--bind=tab:down,shift-tab:up",
     ]
 
     try:
         selection = subprocess.run(
-            command, input="\n".join(workspace["name"] for workspace in workspaces),
+            command, input="\n".join(listing(workspaces)),
             capture_output=True, text=True)
     except FileNotFoundError:
         die("fzf is not installed")
@@ -261,7 +298,7 @@ def pick(workspaces):
     if selection.returncode != 0 or not selection.stdout.strip():
         sys.exit(0)
 
-    name = selection.stdout.strip()
+    name = selection.stdout.split()[0]
 
     return next(workspace for workspace in workspaces if workspace["name"] == name)
 
