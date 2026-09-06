@@ -151,7 +151,7 @@ map('n', '<C-S-d>', '<C-w>=',                      { desc = 'Equalize window siz
 -- zoomed drops the saved layout and leaves the zoom in place.
 do
   local zoomed = nil
-  map('n', '<M-m>', function()
+  map('n', '<C-S-f>', function()
     if zoomed and zoomed.count == vim.fn.winnr('$') then
       vim.cmd(zoomed.layout)
       zoomed = nil
