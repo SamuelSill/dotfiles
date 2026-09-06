@@ -360,7 +360,7 @@ require('lazy').setup({
     dependencies = { 'williamboman/mason.nvim', 'neovim/nvim-lspconfig' },
     opts = {
       ensure_installed = {
-        'pyright', 'rust_analyzer', 'omnisharp',
+        'pyright', 'rust_analyzer', 'roslyn_ls',
         'ts_ls', 'html', 'cssls', 'jsonls', 'eslint', 'emmet_language_server',
       },
     },

@@ -67,8 +67,17 @@ vim.lsp.config('emmet_language_server', {
   end,
 })
 
+vim.lsp.config('roslyn_ls', {
+  settings = {
+    ['csharp|background_analysis'] = {
+      dotnet_analyzer_diagnostics_scope = 'openFiles',
+      dotnet_compiler_diagnostics_scope = 'openFiles',
+    },
+  },
+})
+
 vim.lsp.enable({
-  'clangd', 'pyright', 'rust_analyzer', 'omnisharp',
+  'clangd', 'pyright', 'rust_analyzer', 'roslyn_ls',
   'ts_ls', 'html', 'cssls', 'jsonls', 'eslint', 'emmet_language_server',
 })
 
