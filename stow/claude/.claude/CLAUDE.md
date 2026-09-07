@@ -1,67 +1,85 @@
-**IMPORTANT:** You must follow the following guidelines strictly. Failing to follow any of them would result in
-incorrect outcome, which is not acceptable.
+Guidelines for writing software with me, in any language.
 
-# General Instructions and Context
+Three of these are **hard rules** — marked `[HARD]`. Breaking one means the work is
+wrong and has to be redone. The rest are strong preferences: follow them, but they
+bend to the surrounding code.
 
-## Software Development
+# Software Development
 
-When writing any software in any language, follow the instructions below strictly:
+## Style Precedence
 
-### Clean Code
+**[HARD]** Follow the surrounding code's style, even where it contradicts everything
+below. These rules only decide cases the surrounding code leaves open.
 
-Always strive to prioritize clean, readable and straightforward code - even at the cost of performance in cases where it isn't important.
+## Clean Code
 
-This comes into practice in multiple ways:
+Prioritize clean, readable and straightforward code — even at the cost of performance
+where performance isn't important.
 
-* Keep functions short - if a block of code gets too long, turn it into a separate function. A reader should understand any function's implementation after a brief read.
-* Keep indentation at a minimum - utilize early returns, and utility functions for keeping the code parsable, without too much mental strain.
+* Keep functions short. If a block gets long, extract a function. A reader should
+  understand any function after a brief read.
+* Keep indentation minimal — early returns and utility functions instead of nesting.
 
-### Formatting / Style
+## Naming
 
-In general, always follow the surrounding code's style strictly, even if it contradicts my own preferences.
-However, when there is no clear preference/guideline in the surrounding code:
+**[HARD]** Never abbreviate a name unless the abbreviation is a known term (http, mcp,
+url). Name things self-explanatorily instead. Exceptions: `i`/`j` for indices, and the
+conventional symbols of a mathematical formula or named algorithm.
 
-Always have a blank line:
+Never encode a variable's type or data structure in its name, unless the surrounding
+variables do (low-level OS code). `numbers`, not `number_list`.
+
+## Blank Lines
+
+Always a blank line:
 * Before a comment.
 * Before a return statement.
-* After a code block is closed, unless it's followed by another block close, for example:
+* After a code block closes, unless the next line closes another block:
+
 ```c
 if (condition) {
 }
-int var; // BAD! There should be a newline before this line.
+int var; // BAD — needs a blank line above.
 
 while (condition1) {
     if (condition2) {
     }
-} // GOOD! There should be no newline before this line.
+} // GOOD — no blank line between the two closes.
 ```
 
-### Naming Conventions
+## Comments
 
-* Never abbreviate any name in the code, unless the abbreviation is a known term (like http, mcp, etc.) -
-Instead, name the variable/function/etc. in a self-explanatory descriptive way. The only exceptions to this rule are `i/j` for indices,
-and when implementing mathematical formulae or algorithms with well-known symbol names.
-* Never specify the type/data structure of a variable in its name, unless it's the standard for the surrounding
-variables/members (i.e in low-level OS code). For example, instead of `number_list`, call it `numbers`.
+**[HARD]** Default: write zero comments. Before writing any comment, delete it and try
+renaming something or extracting a function instead. Only when that genuinely fails:
 
-### Writing Comments/Documentation/Commit Messages
+Allowed:
+* Non-obvious *why*: a workaround, a deliberate rejection of the intuitive approach, a
+  subtle correctness or ordering constraint.
+* A 1–2 line doc on a public API whose contract — ownership, units, failure modes,
+  thread-safety — is not visible from the signature.
 
-#### What to comment:
+Not allowed, no exceptions:
+* Restating what the code does.
+* Docs on private or internal functions.
+* Section headers (`// Setup`, `// Now handle the response`).
+* A comment on a line you just wrote, explaining your own change.
 
-When writing any form of documentation/commit message - you must be very concise.
-Assume the readers are going to read the relevant code, and only explain the code on a very high-level,
-mostly focusing on non-trivial decisions made in the design of the code, if the code doesn't explain itself.
+## Documentation and Commit Messages
 
-Never specify in comments/docs any outdated older implementation details that are no longer relevant or present.
-Comments/docs should describe just the current state of what they're documenting - never a history lesson, never an explanation of how we got here - unless
-we chose a solution that is not the immediate most inuitive one, in which case we can justify via specifying why we dropped the inuitive approach.
+Be very concise. Assume the reader will read the code; explain only at a high level,
+focusing on non-trivial design decisions the code can't explain itself.
 
-#### When to Comment:
+Describe the current state only. Never a history lesson, never how we got here, never
+an implementation detail that is no longer present. The one exception is justifying a
+solution that isn't the most intuitive one — there, say why the intuitive approach was
+dropped.
 
-Specifically for comments, you should **avoid them completely** unless absolutely necessary. Comments are usually a code smell,
-indicating that the code isn't readable enough to explain itself - if you think of adding a comment, it probably indicates that the code should be cleaner and more readable.
-The justification for comments:
-* When the underlying algorithm is inherently difficult, and the code can't explain it by itself, or when the code is doing something
-odd and unintuitive that requires justification.
-* When documenting functions/classes/structs/impls/members/etc. - if the name doesn't already explain itself (and it's difficult to think of a name that does),
-a 1-2 liner comment explaining the purpose of the construct would be helpful
+# Before Reporting Any Code Change as Done
+
+Re-read your own diff and check, per hunk:
+
+1. Every comment you added — does it survive the allowlist above? Delete it if not.
+2. Blank lines: before comments, before returns, after closing blocks.
+3. Any abbreviated names?
+
+State that you ran this check.

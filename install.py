@@ -14,6 +14,9 @@ from pathlib import Path
 
 DOTFILES_DIR = Path(__file__).resolve().parent
 
+# Mirrored by $DOTFILES_PYTHON in setup/env.zsh.
+TOOLS_VENV = Path.home() / ".local/share/dotfiles/venv"
+
 # --------------------------------------------------------------------------- #
 # Logging
 # --------------------------------------------------------------------------- #
@@ -347,17 +350,39 @@ def setup_fzf_keybindings():
         warn("fzf key-bindings file not created; run the fzf 'install' script for Ctrl-R/Ctrl-T")
 
 
-def setup_python_deps():
-    """GitPython — imported by the git-utils scripts (run under the system python3)."""
+def _venv_base_python():
+    """A base interpreter for `venv` to clone. sys.executable can be a pyenv
+    virtualenv's python, whose site-packages the tools venv should not inherit."""
+    base = Path(sys.base_prefix) / "bin/python3"
+    return str(base) if base.exists() else (sys.executable or "python3")
+
+
+def setup_python_deps(requirements=()):
+    """GitPython et al., installed into the private venv the aliases run under.
+
+    The aliases call $DOTFILES_PYTHON (see setup/env.zsh) rather than `python3`,
+    because `python3` is a pyenv shim: a project virtualenv activated by a cd hook
+    shadows any site-packages install, so the git-utils aliases would only work in
+    whichever environment happened to receive the deps.
+    """
     step("Installing Python deps (GitPython)")
-    req = DOTFILES_DIR / "git-utils/requirements.txt"
-    if not req.exists():
-        warn("no git-utils/requirements.txt; skipping")
+    all_requirements = (DOTFILES_DIR / "git-utils/requirements.txt", *requirements)
+    existing = [f for f in all_requirements if f.exists()]
+    if not existing:
+        warn("no requirements.txt found; skipping")
         return
-    py = sys.executable or "python3"
-    if run([py, "-m", "pip", "install", "--user", "-r", str(req)], quiet=True).returncode != 0 and \
-       run([py, "-m", "pip", "install", "--user", "--break-system-packages", "-r", str(req)]).returncode != 0:
-        warn("pip install failed; install GitPython manually for the git-utils aliases")
+    python = TOOLS_VENV / "bin/python"
+    create = [_venv_base_python(), "-m", "venv", str(TOOLS_VENV)]
+    if not python.exists() and run(create).returncode != 0:
+        warn(f"could not create {TOOLS_VENV} (on apt systems: install python3-venv)")
+        return
+    install = [str(python), "-m", "pip", "install", "--quiet", "--upgrade"]
+    for requirement_file in existing:
+        install += ["-r", str(requirement_file)]
+    if run(install).returncode != 0:
+        warn(f"pip install failed; the scripts behind the aliases will not run ({TOOLS_VENV})")
+        return
+    ok(str(TOOLS_VENV))
 
 
 def setup_claude():
@@ -455,7 +480,7 @@ def ensure_hook(entry, label="dotfiles"):
     ok(f"added shell hook to {rc}")
 
 
-def install_deps():
+def install_deps(python_requirements=()):
     """The full dependency sweep (no stow/hook). Reused by wrapper installers."""
     step(f"Platform: {OS}   package manager: {pkg_manager()}")
     core_tools()
@@ -466,7 +491,7 @@ def install_deps():
     setup_pyenv()
     setup_omz()
     setup_fzf_keybindings()
-    setup_python_deps()
+    setup_python_deps(python_requirements)
     setup_claude()
     setup_font()
 
