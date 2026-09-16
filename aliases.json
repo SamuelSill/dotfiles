@@ -1,63 +1,63 @@
 [
   {
     "name": ["main-branch-name", "mbn"],
-    "command": "python3 \"$DOTFILES_DIR/git-utils/main_branch.py\""
+    "command": "\"$DOTFILES_PYTHON\" \"$DOTFILES_DIR/git-utils/main_branch.py\""
   },
   {
     "name": "main-parent-commit",
-    "command": "python3 \"$DOTFILES_DIR/git-utils/main_parent_commit.py\""
+    "command": "\"$DOTFILES_PYTHON\" \"$DOTFILES_DIR/git-utils/main_parent_commit.py\""
   },
   {
     "name": "log-current-branch",
-    "command": "python3 \"$DOTFILES_DIR/git-utils/log_branch.py\""
+    "command": "\"$DOTFILES_PYTHON\" \"$DOTFILES_DIR/git-utils/log_branch.py\""
   },
   {
     "name": ["select-commit-branch", "selcb"],
-    "command": "python3 \"$DOTFILES_DIR/git-utils/select_commit_branch.py\""
+    "command": "\"$DOTFILES_PYTHON\" \"$DOTFILES_DIR/git-utils/select_commit_branch.py\""
   },
   {
     "name": ["select-commit", "selc"],
-    "command": "python3 \"$DOTFILES_DIR/git-utils/select_commit.py\""
+    "command": "\"$DOTFILES_PYTHON\" \"$DOTFILES_DIR/git-utils/select_commit.py\""
   },
   {
     "name": ["select-file", "self"],
-    "command": "python3 \"$DOTFILES_DIR/git-utils/select_file.py\""
+    "command": "\"$DOTFILES_PYTHON\" \"$DOTFILES_DIR/git-utils/select_file.py\""
   },
   {
     "name": ["interactive-rebase", "ir"],
-    "command": "python3 \"$DOTFILES_DIR/git-utils/interactive_rebase.py\""
+    "command": "\"$DOTFILES_PYTHON\" \"$DOTFILES_DIR/git-utils/interactive_rebase.py\""
   },
   {
     "name": "graph1",
-    "command": "python3 \"$DOTFILES_DIR/git-utils/graph.py\" --format 1"
+    "command": "\"$DOTFILES_PYTHON\" \"$DOTFILES_DIR/git-utils/graph.py\" --format 1"
   },
   {
     "name": "graph2",
-    "command": "python3 \"$DOTFILES_DIR/git-utils/graph.py\" --format 2"
+    "command": "\"$DOTFILES_PYTHON\" \"$DOTFILES_DIR/git-utils/graph.py\" --format 2"
   },
   {
     "name": "graph",
-    "command": "python3 \"$DOTFILES_DIR/git-utils/graph.py\""
+    "command": "\"$DOTFILES_PYTHON\" \"$DOTFILES_DIR/git-utils/graph.py\""
   },
   {
     "name": "graph-main",
-    "command": "python3 \"$DOTFILES_DIR/git-utils/graph_main.py\""
+    "command": "\"$DOTFILES_PYTHON\" \"$DOTFILES_DIR/git-utils/graph_main.py\""
   },
   {
     "name": ["diff-history", "dh"],
-    "command": "python3 \"$DOTFILES_DIR/git-utils/diff_history.py\""
+    "command": "\"$DOTFILES_PYTHON\" \"$DOTFILES_DIR/git-utils/diff_history.py\""
   },
   {
     "name": ["diff-history-branch", "dhb"],
-    "command": "python3 \"$DOTFILES_DIR/git-utils/diff_history_branch.py\""
+    "command": "\"$DOTFILES_PYTHON\" \"$DOTFILES_DIR/git-utils/diff_history_branch.py\""
   },
   {
     "name": ["commit-history", "ch"],
-    "command": "python3 \"$DOTFILES_DIR/git-utils/commit_history.py\""
+    "command": "\"$DOTFILES_PYTHON\" \"$DOTFILES_DIR/git-utils/commit_history.py\""
   },
   {
     "name": ["commit-history-branch", "chb"],
-    "command": "python3 \"$DOTFILES_DIR/git-utils/commit_history_branch.py\""
+    "command": "\"$DOTFILES_PYTHON\" \"$DOTFILES_DIR/git-utils/commit_history_branch.py\""
   },
   {
     "name": ["temp-commit", "tc"],
@@ -65,55 +65,55 @@
   },
   {
     "name": ["grep-history-branch", "grephb"],
-    "command": "python3 \"$DOTFILES_DIR/git-utils/grep_history.py\" --branch"
+    "command": "\"$DOTFILES_PYTHON\" \"$DOTFILES_DIR/git-utils/grep_history.py\" --branch"
   },
   {
     "name": ["grep-history", "greph"],
-    "command": "python3 \"$DOTFILES_DIR/git-utils/grep_history.py\""
+    "command": "\"$DOTFILES_PYTHON\" \"$DOTFILES_DIR/git-utils/grep_history.py\""
   },
   {
     "name": ["grep-commit-branch", "grepcb"],
-    "command": "python3 \"$DOTFILES_DIR/git-utils/grep_commit.py\" --branch"
+    "command": "\"$DOTFILES_PYTHON\" \"$DOTFILES_DIR/git-utils/grep_commit.py\" --branch"
   },
   {
     "name": ["grep-commit", "grepc"],
-    "command": "python3 \"$DOTFILES_DIR/git-utils/grep_commit.py\""
+    "command": "\"$DOTFILES_PYTHON\" \"$DOTFILES_DIR/git-utils/grep_commit.py\""
   },
   {
     "name": "fixup",
-    "command": "python3 \"$DOTFILES_DIR/git-utils/fixup.py\""
+    "command": "\"$DOTFILES_PYTHON\" \"$DOTFILES_DIR/git-utils/fixup.py\""
   },
   {
     "name": "check-no-local-changes",
-    "command": "python3 \"$DOTFILES_DIR/git-utils/check_changes.py\""
+    "command": "\"$DOTFILES_PYTHON\" \"$DOTFILES_DIR/git-utils/check_changes.py\""
   },
   {
     "name": "diff-origin",
-    "command": "python3 \"$DOTFILES_DIR/git-utils/diff_origin.py\""
+    "command": "\"$DOTFILES_PYTHON\" \"$DOTFILES_DIR/git-utils/diff_origin.py\""
   },
   {
     "name": ["get-commit-version", "gcv"],
-    "command": "python3 \"$DOTFILES_DIR/git-utils/commit_version.py\""
+    "command": "\"$DOTFILES_PYTHON\" \"$DOTFILES_DIR/git-utils/commit_version.py\""
   },
   {
     "name": "git-checkout",
-    "command": "python3 \"$DOTFILES_DIR/git-utils/git_checkout.py\""
+    "command": "\"$DOTFILES_PYTHON\" \"$DOTFILES_DIR/git-utils/git_checkout.py\""
   },
   {
     "name": "delete-stale-branches",
-    "command": "python3 \"$DOTFILES_DIR/git-utils/delete_stale_branches.py\""
+    "command": "\"$DOTFILES_PYTHON\" \"$DOTFILES_DIR/git-utils/delete_stale_branches.py\""
   },
   {
     "name": ["list-my-branches", "lmb"],
-    "command": "python3 \"$DOTFILES_DIR/git-utils/list_my_branches.py\""
+    "command": "\"$DOTFILES_PYTHON\" \"$DOTFILES_DIR/git-utils/list_my_branches.py\""
   },
   {
     "name": ["reset-to-origin", "rto"],
-    "command": "python3 \"$DOTFILES_DIR/git-utils/reset_to_origin.py\""
+    "command": "\"$DOTFILES_PYTHON\" \"$DOTFILES_DIR/git-utils/reset_to_origin.py\""
   },
   {
     "name": ["claude", "c"],
-    "command": "python3 \"$DOTFILES_DIR/claude/run_claude.py\" $@"
+    "command": "\"$DOTFILES_PYTHON\" \"$DOTFILES_DIR/claude/run_claude.py\" $@"
   },
   {
     "name": "vi",
@@ -125,7 +125,7 @@
   },
   {
     "name": ["zellij-workspace", "zw"],
-    "command": "python3 \"$DOTFILES_DIR/zellij-utils/launch_workspace.py\" $@"
+    "command": "\"$DOTFILES_PYTHON\" \"$DOTFILES_DIR/zellij-utils/launch_workspace.py\" $@"
   },
   {
     "name": "lg",
