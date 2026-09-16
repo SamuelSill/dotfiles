@@ -92,6 +92,10 @@
     "command": "\"$DOTFILES_PYTHON\" \"$DOTFILES_DIR/git-utils/diff_origin.py\""
   },
   {
+    "name": ["range-diff-view", "rdv"],
+    "command": "\"$DOTFILES_PYTHON\" \"$DOTFILES_DIR/git-utils/range_diff_view.py\""
+  },
+  {
     "name": ["get-commit-version", "gcv"],
     "command": "\"$DOTFILES_PYTHON\" \"$DOTFILES_DIR/git-utils/commit_version.py\""
   },

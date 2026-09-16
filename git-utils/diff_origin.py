@@ -1,34 +1,30 @@
 #!/usr/bin/env python3
-"""Show diff between current branch and its remote counterpart."""
+"""Range-diff the current branch against its remote counterpart."""
 
 import sys
-import subprocess
 from git import Repo
+from git_utils import get_branch_base
+from range_diff_view import view_range_diff
 
 
 def main():
     try:
         repo = Repo(search_parent_directories=True)
-
-        # Get current branch name
-        current_branch = repo.active_branch
-        branch_name = current_branch.name
-
-        # Check if remote branch exists
-        remote_branch = f"origin/{branch_name}"
+        branch_name = repo.active_branch.name
 
         try:
             remote_ref = repo.remotes.origin.refs[branch_name]
         except (AttributeError, IndexError):
-            print(f"Remote branch {remote_branch} does not exist.", file=sys.stderr)
+            print(f"Remote branch origin/{branch_name} does not exist.", file=sys.stderr)
             return 1
 
-        # Get diff
-        result = subprocess.run(['git', 'diff', remote_ref.name], cwd=repo.working_dir)
-        if result.returncode != 0:
-            return result.returncode
+        base = get_branch_base(repo)
+        if not base:
+            return 1
 
-        return 0
+        git_arguments = [*sys.argv[1:], base, remote_ref.name, branch_name]
+
+        return view_range_diff(repo.working_dir, git_arguments)
     except Exception as e:
         print(f"Error: {e}", file=sys.stderr)
         return 1
