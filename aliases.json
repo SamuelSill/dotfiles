@@ -116,6 +116,10 @@
     "command": "\"$DOTFILES_PYTHON\" \"$DOTFILES_DIR/git-utils/reset_to_origin.py\""
   },
   {
+    "name": "cr",
+    "command": "\"$DOTFILES_PYTHON\" \"$DOTFILES_DIR/git-utils/code_review.py\" $@"
+  },
+  {
     "name": ["claude", "c"],
     "command": "\"$DOTFILES_PYTHON\" \"$DOTFILES_DIR/claude/run_claude.py\" $@"
   },
