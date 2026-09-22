@@ -199,8 +199,9 @@ def build_fzf_command(directory: str, pager: str, preview_columns: int) -> list[
         "--preview-window", PREVIEW_WINDOW.format(columns=preview_columns),
         "--header", KEY_HELP, "--header-first",
         "--bind", build_resize_binding(),
-        "--bind", "j:down,k:up,J:preview-down,K:preview-up,"
-                  "D:preview-half-page-down,U:preview-half-page-up,h:abort,q:abort",
+        "--bind", "j:down,k:up,ctrl-j:preview-down,ctrl-k:preview-up,"
+                  "ctrl-d:preview-half-page-down,ctrl-u:preview-half-page-up,"
+                  "h:abort,q:abort",
         "--bind", f"l:execute({commit_diff})",
         "--bind", f"enter:execute({commit_diff})",
         "--bind", f"r:execute({raw_range_diff})",
