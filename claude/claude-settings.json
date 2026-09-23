@@ -4,12 +4,6 @@
     "defaultMode": "auto"
   },
   "extraKnownMarketplaces": {
-    "ai-tools": {
-      "source": {
-        "source": "github",
-        "repo": "SamuelSill/ai-tools"
-      }
-    },
     "plannotator": {
       "source": {
         "source": "github",
@@ -19,7 +13,6 @@
   },
   "enabledPlugins": {
     "clangd-lsp@claude-plugins-official": false,
-    "pr@ai-tools": true,
     "plannotator@plannotator": true
   },
   "effortLevel": "medium",
