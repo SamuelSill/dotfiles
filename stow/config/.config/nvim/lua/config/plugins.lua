@@ -223,8 +223,8 @@ require('lazy').setup({
             true,
             ['tab']       = 'down',
             ['shift-tab'] = 'up',
-            ['alt-p']     = 'prev-history',
-            ['alt-n']     = 'next-history',
+            ['alt-o']     = 'prev-history',
+            ['alt-p']     = 'next-history',
             ['ctrl-p']    = 'up',
             ['ctrl-n']    = 'down',
           },
@@ -250,8 +250,8 @@ require('lazy').setup({
             return function() vim.api.nvim_chan_send(vim.b.terminal_job_id, bytes) end
           end
 
-          vim.keymap.set('t', '<M-[>', send('\27p'), { buffer = args.buf, nowait = true })
-          vim.keymap.set('t', '<M-]>', send('\27n'), { buffer = args.buf, nowait = true })
+          vim.keymap.set('t', '<M-o>', send('\27o'), { buffer = args.buf, nowait = true })
+          vim.keymap.set('t', '<M-p>', send('\27p'), { buffer = args.buf, nowait = true })
 
           for key in pairs(focus_directions) do
             vim.keymap.set('t', '<C-' .. key .. '>', focus_preview(key),
@@ -448,8 +448,8 @@ require('lazy').setup({
         auto_trigger = true,
         keymap = {
           accept = '<C-l>',
-          next = '<M-]>',
-          prev = '<M-[>',
+          next = '<M-p>',
+          prev = '<M-o>',
           dismiss = '<C-]>',
         },
       },

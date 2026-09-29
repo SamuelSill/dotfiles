@@ -63,9 +63,9 @@ map('n', '<leader>fs', fzf.lsp_live_workspace_symbols, { desc = 'Find symbol in 
 map('n', '<leader>fS', fzf.lsp_document_symbols,       { desc = 'Find symbol in current file (@)' })
 map('n', '<leader>fb', fzf.buffers,              { desc = 'Open buffers' })
 map('n', '<leader>fh', fzf.helptags,             { desc = 'Help tags' })
--- Jumplist back/forward: alt-[ / alt-] alias <C-o>/<C-i>.
-map('n', '<M-[>', '<C-o>', { desc = 'Jump back' })
-map('n', '<M-]>', '<C-i>', { desc = 'Jump forward' })
+-- Jumplist back/forward: alt-o / alt-p alias <C-o>/<C-i>.
+map('n', '<M-o>', '<C-o>', { desc = 'Jump back' })
+map('n', '<M-p>', '<C-i>', { desc = 'Jump forward' })
 
 do
   -- Declaration node types (not their bodies) across common grammars.
