@@ -66,6 +66,7 @@ map('n', '<leader>fh', fzf.helptags,             { desc = 'Help tags' })
 -- Jumplist back/forward: alt-o / alt-p alias <C-o>/<C-i>.
 map('n', '<M-o>', '<C-o>', { desc = 'Jump back' })
 map('n', '<M-p>', '<C-i>', { desc = 'Jump forward' })
+map({ 'n', 'x' }, '<M-x>', 'gx', { remap = true, desc = 'Open URL/path under cursor or selection' })
 
 do
   -- Declaration node types (not their bodies) across common grammars.
