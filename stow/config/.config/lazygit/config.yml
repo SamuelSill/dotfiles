@@ -15,6 +15,14 @@ gui:
   expandFocusedSidePanel: true
   expandedSidePanelWeight: 16
 
+keybinding:
+  universal:
+    scrollUpMain-alt1: <c-k>
+    scrollDownMain-alt1: <c-j>
+  commits:
+    moveDownCommit: <alt-down>
+    moveUpCommit: <alt-up>
+
 git:
   pagers:
     - colorArg: always
