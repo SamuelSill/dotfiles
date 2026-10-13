@@ -188,7 +188,6 @@ keybinds clear-defaults=true {
         bind "Alt n" { SwitchToMode "tmux"; }
         bind "Alt Shift p" { ToggleGroupMarking; }
         bind "Alt w" { CloseFocus; }
-        bind "Ctrl q" { Quit; }
         bind "Alt 1" { GoToTab 1; }
         bind "Alt 2" { GoToTab 2; }
         bind "Alt 3" { GoToTab 3; }

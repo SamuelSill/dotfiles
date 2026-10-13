@@ -30,7 +30,6 @@
         ["+ / -", "resize"],
         ["c", "clear"],
         ["e", "edit scrollback"],
-        ["C-q", "quit"],
         ["Shift p", "group mark"]
       ]
     },

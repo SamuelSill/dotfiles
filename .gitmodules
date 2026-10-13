@@ -1,3 +1,6 @@
 [submodule "topbar"]
 	path = topbar
 	url = git@github.com:SamuelSill/topbar.git
+[submodule "git-utils/range-diff-reviewer"]
+	path = git-utils/range-diff-reviewer
+	url = git@github.com:CHANGEME/range-diff-reviewer.git
