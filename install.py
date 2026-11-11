@@ -569,6 +569,7 @@ _APP_SWITCHER_KEYS = ["switch-applications", "switch-applications-backward",
 
 _EXTENSIONS_SITE = "https://extensions.gnome.org"
 _FOCUS_CHANGER_UUID = "focus-changer@heartmire"
+_MOUSE_FOLLOWS_FOCUS_UUID = "mouse-follows-focus@crisidev.org"
 _DIRECTIONAL_FOCUS_BINDINGS = {"focus-left": "h", "focus-down": "j",
                                "focus-up": "k", "focus-right": "l"}
 
@@ -667,6 +668,22 @@ def setup_directional_window_focus():
         run(["gsettings", "set", "org.gnome.shell.extensions.focus-changer",
              key, f"['<Super>{letter}']"], env=env)
     ok("Super+h/j/k/l focus the window left/down/up/right")
+
+
+def setup_mouse_follows_focus():
+    """Warp the pointer onto the window that gains focus.
+
+    Wayland forbids anything outside the compositor from moving the pointer, so this
+    needs a shell extension (mouse-follows-focus).
+    """
+    if not have("gsettings") or not have("gnome-extensions"):
+        return  # not a GNOME desktop
+
+    extension = Path.home() / ".local/share/gnome-shell/extensions" / _MOUSE_FOLLOWS_FOCUS_UUID
+    if not extension.is_dir() and not _install_shell_extension(_MOUSE_FOLLOWS_FOCUS_UUID):
+        return
+
+    _enable_shell_extension(_MOUSE_FOLLOWS_FOCUS_UUID)
 
 
 def setup_lock_screen_shortcut():
@@ -782,6 +799,8 @@ def main():
     disable_app_switcher()
     step("Setting up Super+h/j/k/l directional window focus")
     setup_directional_window_focus()
+    step("Making the mouse follow window focus")
+    setup_mouse_follows_focus()
     step("Re-homing the lock screen on Super+Shift+L")
     setup_lock_screen_shortcut()
     if os.environ.get("DOTFILES_SKIP_SHELL"):
