@@ -21,5 +21,9 @@
     "command": ". ${DOTFILES_DIR}/claude/statusline.sh",
     "padding": 2
   },
-  "editorMode": "vim"
+  "editorMode": "vim",
+  "attribution": {
+    "commit": "",
+    "pr": ""
+  }
 }
