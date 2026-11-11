@@ -16,6 +16,8 @@ DOTFILES_DIR = Path(__file__).resolve().parent
 
 # Mirrored by $DOTFILES_PYTHON in setup/env.zsh.
 TOOLS_VENV = Path.home() / ".local/share/dotfiles/venv"
+REVIEWER_PACKAGE = "git-utils/range-diff-reviewer"
+REVIEWER_BINARY = "target/release/cr"
 
 # --------------------------------------------------------------------------- #
 # Logging
@@ -379,10 +381,31 @@ def setup_python_deps(requirements=()):
     install = [str(python), "-m", "pip", "install", "--quiet", "--upgrade"]
     for requirement_file in existing:
         install += ["-r", str(requirement_file)]
+
     if run(install).returncode != 0:
         warn(f"pip install failed; the scripts behind the aliases will not run ({TOOLS_VENV})")
         return
     ok(str(TOOLS_VENV))
+
+
+def setup_reviewer():
+    """The code review tool behind the cr alias, built from the submodule."""
+    reviewer = DOTFILES_DIR / REVIEWER_PACKAGE
+    if not (reviewer / "Cargo.toml").exists():
+        warn(f"{REVIEWER_PACKAGE} is missing; run git submodule update --init")
+        return
+    if not have("cargo"):
+        warn("cargo not found; the cr alias will not run (install rust from rustup.rs)")
+        return
+
+    # A cross-compiling target in the environment would build a binary this host cannot run.
+    environment = {name: value for name, value in os.environ.items()
+                   if name != "CARGO_BUILD_TARGET"}
+    build = ["cargo", "build", "--release", "--manifest-path", str(reviewer / "Cargo.toml")]
+    if run(build, env=environment, quiet=True).returncode != 0:
+        warn(f"cargo build failed; the cr alias will not run ({reviewer})")
+        return
+    ok(str(reviewer / REVIEWER_BINARY))
 
 
 def setup_claude():
@@ -492,6 +515,7 @@ def install_deps(python_requirements=()):
     setup_omz()
     setup_fzf_keybindings()
     setup_python_deps(python_requirements)
+    setup_reviewer()
     setup_claude()
     setup_font()
 
