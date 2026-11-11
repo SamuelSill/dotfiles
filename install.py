@@ -425,6 +425,35 @@ def setup_claude():
         warn("Claude Code CLI install failed; see https://claude.com/claude-code")
 
 
+# UI preferences Claude Code keeps only in ~/.claude.json (no settings.json
+# equivalent). diffSidebarOpen=false stops the changed-files panel from opening
+# beside the conversation in fullscreen mode.
+_CLAUDE_PREFERENCES = {"diffSidebarOpen": False}
+
+
+def configure_claude():
+    """Seed our Claude Code preferences in ~/.claude.json.
+
+    Claude Code rewrites this file itself (session counters, tips, and these very
+    preferences when they are toggled in the UI), so it can't be stow-managed and
+    keys already present are left alone — a later toggle in the UI wins over the
+    seed. Claude Code must not be running: it holds the file's contents in memory
+    and would write them back over our merge.
+    """
+    config = Path.home() / ".claude.json"
+    try:
+        preferences = json.loads(config.read_text()) if config.exists() else {}
+    except json.JSONDecodeError:
+        warn(f"{config} is not valid JSON; skipping Claude preferences")
+        return
+    missing = {k: v for k, v in _CLAUDE_PREFERENCES.items() if k not in preferences}
+    if not missing:
+        ok("claude preferences")
+        return
+    config.write_text(json.dumps({**preferences, **missing}, indent=2))
+    ok(f"claude preferences: {', '.join(missing)}")
+
+
 def setup_font():
     """A Nerd Font so kitty + zellij's status-bar glyphs render."""
     if os.environ.get("SKIP_FONT"):
@@ -517,6 +546,7 @@ def install_deps(python_requirements=()):
     setup_python_deps(python_requirements)
     setup_reviewer()
     setup_claude()
+    configure_claude()
     setup_font()
 
 
