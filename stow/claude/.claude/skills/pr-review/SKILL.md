@@ -5,16 +5,9 @@ description: Use when the user wants to review another person's GitHub PR. Provi
 
 # Replying to PR Comments
 
-**STOP Before you reply to any comment on a PR:**
-
-* Always prefix the reply with an expandable "Replied via" note using this format:
-  ```
-  <details><summary>Replied via [NAME OF AGENT]</summary>
-  <sub><i>This reply was written using [NAME OF AGENT] and approved by [[THE USER'S USERNAME]] before posting.</i></sub>
-  </details>
-  ```
-* Always ask for confirmation before posting the reply.
-* Never resolve the comments yourself.
+**STOP Never post anything to the PR yourself** — no replies, comments, reactions or
+resolved threads, via `gh` or any other tool. Suggest the text to the user instead, and let
+them post it.
 
 # Viewing PR comments and reviews
 
@@ -99,6 +92,6 @@ Ask for confirmation to show a full table of the problems with the following col
 For each problem:
 * Find the most fitting location in the review to comment.
 * Write a simple and readable comment describing the problem. Keep it short. If you have a short fix suggestion, add it to the comment.
-  Iterate with the user on the comment until they are content with it, and when you're done, comment it on the PR.
-* If the problem is relevant to many code locations, ask for confirmation to comment a reference comment on all of them, that redirects
-  the PR assignee to look at one comment that explains the issue.
+  Iterate with the user on the comment until they are content with it, so they can post it themselves.
+* If the problem is relevant to many code locations, also suggest a short reference comment for the other locations, that redirects
+  the PR assignee to the one comment that explains the issue.

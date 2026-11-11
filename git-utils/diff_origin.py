@@ -1,10 +1,22 @@
 #!/usr/bin/env python3
 """Range-diff the current branch against its remote counterpart."""
 
+import subprocess
 import sys
+from pathlib import Path
 from git import Repo
 from git_utils import get_branch_base
-from range_diff_view import view_range_diff
+
+REVIEWER = Path(__file__).resolve().parent / "range-diff-reviewer/target/release/cr"
+
+
+def view_range_diff(working_dir, git_arguments):
+    if not REVIEWER.exists():
+        print(f"Error: {REVIEWER} is not built. Run install.py.", file=sys.stderr)
+        return 1
+
+    return subprocess.run([REVIEWER, "range-diff", *git_arguments],
+                          cwd=working_dir).returncode
 
 
 def main():

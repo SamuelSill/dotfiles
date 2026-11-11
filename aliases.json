@@ -93,7 +93,7 @@
   },
   {
     "name": ["range-diff-view", "rdv"],
-    "command": "\"$DOTFILES_PYTHON\" \"$DOTFILES_DIR/git-utils/range_diff_view.py\""
+    "command": "\"$DOTFILES_DIR/git-utils/range-diff-reviewer/target/release/cr\" range-diff"
   },
   {
     "name": ["get-commit-version", "gcv"],
@@ -117,7 +117,7 @@
   },
   {
     "name": "cr",
-    "command": "\"$DOTFILES_PYTHON\" \"$DOTFILES_DIR/git-utils/code_review.py\" $@"
+    "command": "\"$DOTFILES_DIR/git-utils/range-diff-reviewer/target/release/cr\" \"$@\""
   },
   {
     "name": ["claude", "c"],

@@ -5,26 +5,32 @@ description: Use when the user has received review comments on their PR and need
 
 # Replying to PR Comments
 
-**STOP Before you reply to any comment on a PR:**
+**STOP Never post anything to the PR yourself** — no replies, comments, reactions or
+resolved threads, via `gh` or any other tool. Suggest the text to the user instead, and let
+them post it.
 
-* Always prefix the reply with an expandable "Replied via" note using this format:
-  ```
-  <details><summary>Replied via [NAME OF AGENT]</summary>
-  <sub><i>This reply was written using [NAME OF AGENT] and approved by [[THE USER'S USERNAME]] before posting.</i></sub>
-  </details>
-  ```
-* Always ask for confirmation before posting the reply.
-* Never resolve the comments yourself.
+# Viewing PR comments
 
-# Viewing PR comments and reviews
+Use `cr respond --list`. It reads the PR of the branch that is currently checked out, so make
+sure the user's branch is checked out first. Run each command on its own (not chained with
+`;`) so they get auto-approved.
 
-To view comments and reviews on a PR, use separate commands (not chained with `;`) so they get auto-approved.
+* `cr respond --list` — every **unresolved** comment on the PR, inline threads and PR conversation
+  comments alike. Already resolved threads are filtered out, and the results are paginated,
+  so this is the complete list even on a PR with hundreds of threads.
+* `cr respond --list --refresh` — the same, ignoring the locally cached snapshot. Use it when the
+  reviewer has commented since the last run.
+* `cr respond --list --reviews` — also include reviewers' review summary bodies. These are prose
+  about the review rather than something to fix, and on repos with review bots they are
+  mostly noise, so leave this off unless the user asks for it.
 
-For GitHub CLI, use the following:
+Each entry is printed as `<comment-id>  <author>  <path>:<line>`, followed by the comment's
+URL and its body. `discussion` in place of a path means a PR conversation comment.
 
-* PR reviews: `gh pr view <number> --json reviews --jq '.reviews[] | "**\(.author.login)** (\(.state)):\n\(.body)\n---"'`
-* Inline review comments: `gh api repos/{owner}/{repo}/pulls/<number>/comments --jq '.[] | "**\(.user.login)** on \(.path):\n\(.body)\n---"'`
-* PR conversation comments: `gh api repos/{owner}/{repo}/issues/<number>/comments --jq '.[] | "**\(.user.login)**:\n\(.body)\n---"'`
+A trailing `[2 replies, thumbs_up]` marks a comment the user may have **already addressed** —
+that is the signal for the skip rule below. Only the thread's first comment is listed, so
+read the replies before deciding:
+`gh api repos/{owner}/{repo}/pulls/<number>/comments --jq '.[] | select(.in_reply_to_id == <comment-id>) | "**\(.user.login)**: \(.body)"'`
 
 * When showing PR comments/replies to the user, if the comment is about specific lines, **ALWAYS** show the user the lines in question for context.
 
@@ -36,9 +42,13 @@ Go over each of the comments one by one, and for each one:
 * **IMPORTANT:** If the user has already addressed it via a reply or a reaction, skip the comment and move on to the next one.
 
 If it wasn't addressed yet - determine if the comment is valid and describes a real issue in the code:
-* If it's not valid, explain why. Ask for confirmation to reply to the reviewer on behalf of the user.
-* If it's valid, determine a fix to the comment and suggest it to the user.
-  When you're done, ask for confirmation to reply with a 👍 reaction to the comment, indicating that it's fixed.
+* If it's not valid, explain why, and suggest a reply the user can post to the reviewer.
+* If it's valid, determine a fix to the comment and suggest it to the user. Once they agree,
+  apply it on the branch yourself:
+  * If the fix belongs to an existing commit of the branch, fold it into that commit:
+    `git commit --fixup=<commit>`, then `GIT_SEQUENCE_EDITOR=: git rebase -i --autosquash <base>`.
+  * If it doesn't fit any commit and needs a new one, first suggest a commit message and wait
+    for the user to confirm it before committing.
 
 Wait for the user's confirmation before moving to the next comment - they might modify and push fixes before proceeding.
 
