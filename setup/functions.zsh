@@ -19,18 +19,20 @@ mdview() {
   [[ -n $file ]] || { print -u2 "usage: mdview <file.md>"; return 1 }
   [[ -f $file ]] || { print -u2 "mdview: no such file: $file"; return 1 }
 
-  local dir=${MDVIEW_DIR:-$HOME/.cache/md-preview}
+  local state=${MDVIEW_DIR:-$HOME/.cache/md-preview}
   local port=${MDVIEW_PORT:-8642}
-  local abs=${file:A} base=${file:t}
-  mkdir -p $dir
-  # Prefer a symlink (edits live-reload); fall back to a copy if symlinks fail.
-  ln -sf "$abs" "$dir/$base" 2>/dev/null || cp -f "$abs" "$dir/$base"
+  local root=${file:A:h} base=${file:t}
+  mkdir -p $state
 
-  # Start the server only if nothing is already answering on the port.
-  if ! curl -sf -o /dev/null "http://localhost:$port/" 2>/dev/null; then
-    ( cd $dir && nohup npx --yes markserv --port $port . >$dir/.markserv.log 2>&1 & )
+  # One server owns the port, so previewing a file from another directory restarts it.
+  [[ $(cat $state/.served-dir 2>/dev/null) == $root ]] || mdview-stop >/dev/null
+
+  if ! _mdview_is_up $port; then
+    # markserv 1.20.x fails to install: its postinstall runs patch-package, which it does not depend on.
+    ( cd $root && nohup npx --yes markserv@1.17.4 --port $port . >$state/.markserv.log 2>&1 & )
+    print -r -- $root >$state/.served-dir
     local i=0
-    while ! curl -sf -o /dev/null "http://localhost:$port/" 2>/dev/null && (( i++ < 40 )); do
+    while ! _mdview_is_up $port && (( i++ < 40 )); do
       sleep 0.25
     done
   fi
@@ -40,12 +42,23 @@ mdview() {
   _open_url "$url"
 }
 
+_mdview_is_up() {
+  curl -s -o /dev/null "http://localhost:$1/" 2>/dev/null
+}
+
 mdview-stop() {
   emulate -L zsh
   local port=${MDVIEW_PORT:-8642}
-  local pid
-  pid=$(lsof -ti "tcp:$port" 2>/dev/null)
-  [[ -n $pid ]] && { kill $pid && print "mdview: stopped ($pid)" } || print "mdview: not running"
+  local pids
+  pids=(${(f)"$(lsof -ti "tcp:$port" -sTCP:LISTEN 2>/dev/null)"})
+  (( $#pids )) || { print "mdview: not running"; return }
+
+  kill $pids
+  local i=0
+  while lsof -ti "tcp:$port" -sTCP:LISTEN >/dev/null 2>&1 && (( i++ < 40 )); do
+    sleep 0.25
+  done
+  print "mdview: stopped ($pids)"
 }
 
 clip() {
