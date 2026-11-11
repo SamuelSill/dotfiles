@@ -332,6 +332,11 @@ map('n', '<leader>dv', function()
   vim.notify('Inline diagnostics ' .. (on and 'OFF' or 'ON'))
 end, { desc = 'Toggle inline diagnostics (virtual text)' })
 
+map('n', '<leader>ts', function()
+  vim.opt_local.spell = not vim.opt_local.spell:get()
+  vim.notify('Spell check ' .. (vim.opt_local.spell:get() and 'ON' or 'OFF'))
+end, { desc = 'Toggle spell check' })
+
 map('n', '<leader>s', [[:%s/\<<C-r><C-w>\>/]], { desc = 'Substitute word under cursor (file)' })
 map('x', '<A-s>', function()
   local m = vim.fn.mode()
@@ -344,5 +349,10 @@ end, { desc = 'Substitute selection (file)' })
 
 -- Disable arrow keys.
 for _, k in ipairs({ '<Up>', '<Down>', '<Left>', '<Right>' }) do
-  map({ 'n', 'i', 'v' }, k, '<Nop>', { silent = true })
+  map({ 'n', 'v' }, k, '<Nop>', { silent = true })
 end
+
+-- Terminals without the kitty keyboard protocol (e.g. inside zellij) send
+-- Ctrl-Backspace as <C-h>.
+map('i', '<C-BS>', '<C-w>', { desc = 'Delete word backward' })
+map('i', '<C-h>', '<C-w>', { desc = 'Delete word backward' })
