@@ -3,13 +3,18 @@ ZSH_THEME="robbyrussell"
 plugins=(git zsh-syntax-highlighting zsh-autosuggestions)
 source "$ZSH/oh-my-zsh.sh"
 
-PROMPT='%{$fg[yellow]%}[%*]%{$reset_color%} %{$fg_bold[cyan]%}%c%{$reset_color%}$(git_prompt_info)
-%(?:%{$fg_bold[green]%}❯%{$reset_color%} :%{$fg_bold[red]%}❯%{$reset_color%} )'
+PROMPT_BACKGROUND=236
+
+# $reset_color would also clear the background, so the colors are reset with %f/%b only.
+# The background stops at the text rather than filling the line: terminals that
+# reflow on resize treat background-filled blanks as text and rewrap them.
+PROMPT='%K{$PROMPT_BACKGROUND} ${VIRTUAL_ENV:+(${VIRTUAL_ENV:t}) }%F{yellow}[%*]%f %B%F{cyan}%c%f%b$(git_prompt_info) %k
+%(?:%B%F{green}❯%f%b :%B%F{red}❯%f%b )'
 RPROMPT=""
 
-ZSH_THEME_GIT_PROMPT_PREFIX=" (%{$fg[magenta]%}"
-ZSH_THEME_GIT_PROMPT_SUFFIX="%{$reset_color%})"
-ZSH_THEME_GIT_PROMPT_DIRTY=" %{$fg[yellow]%}✗%{$reset_color%}"
+ZSH_THEME_GIT_PROMPT_PREFIX=" (%F{magenta}"
+ZSH_THEME_GIT_PROMPT_SUFFIX="%f)"
+ZSH_THEME_GIT_PROMPT_DIRTY=" %F{yellow}✗%f"
 ZSH_THEME_GIT_PROMPT_CLEAN=""
 
 # Tick the clock in the prompt once a second, but only while the line is empty:
