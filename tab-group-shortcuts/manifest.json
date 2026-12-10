@@ -1,0 +1,44 @@
+{
+    "manifest_version": 3,
+    "name": "Tab Group Shortcuts",
+    "version": "1.0",
+    "description": "Keyboard shortcuts for moving, creating, renaming and closing tab groups.",
+    "permissions": ["tabGroups"],
+    "action": {
+        "default_title": "Tab Group Shortcuts"
+    },
+    "background": {
+        "service_worker": "background.js",
+        "type": "module"
+    },
+    "commands": {
+        "move-group-left": {
+            "description": "Move the current tab group one step left"
+        },
+        "move-group-right": {
+            "description": "Move the current tab group one step right"
+        },
+        "create-group": {
+            "suggested_key": {"default": "Alt+Shift+G"},
+            "description": "Create a named tab group from the current tab"
+        },
+        "rename-group": {
+            "suggested_key": {"default": "Alt+Shift+R"},
+            "description": "Rename the current tab group"
+        },
+        "close-group": {
+            "description": "Close the current tab group and all of its tabs"
+        },
+        "toggle-group-collapsed": {
+            "description": "Collapse the current tab group, or expand the collapsed group next to the current tab"
+        },
+        "jump-to-group-left": {
+            "suggested_key": {"default": "Alt+Shift+Left"},
+            "description": "Jump to the first tab of the tab group to the left"
+        },
+        "jump-to-group-right": {
+            "suggested_key": {"default": "Alt+Shift+Right"},
+            "description": "Jump to the first tab of the tab group to the right"
+        }
+    }
+}
