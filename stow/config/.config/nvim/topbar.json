@@ -56,6 +56,8 @@
     ["<leader>hd", "derived types"],
     ["<leader>hi", "implementors"],
 
+    ["<leader>ts", "spell check"],
+
     ["<leader>v", "md preview"],
 
     ["<leader>yp", "rel path"],
@@ -72,7 +74,8 @@
     ["<leader>h", "hierarchy"],
     ["<leader>y", "yank"],
     ["<leader>d", "diagnostics"],
-    ["<leader>c", "code"]
+    ["<leader>c", "code"],
+    ["<leader>t", "toggle"]
   ],
 
   "visual": {

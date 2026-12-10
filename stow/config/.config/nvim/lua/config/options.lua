@@ -22,6 +22,8 @@ opt.cursorline = true
 opt.wrap = true
 opt.linebreak = true
 opt.breakindent = true
+opt.spelllang = { 'en_us' }
+opt.spelloptions = 'camel'
 -- Indentation width (expandtab/shiftwidth/tabstop) intentionally left at Neovim
 -- defaults here; project-specific styles come from a local override.
 
