@@ -570,6 +570,7 @@ _APP_SWITCHER_KEYS = ["switch-applications", "switch-applications-backward",
 _EXTENSIONS_SITE = "https://extensions.gnome.org"
 _FOCUS_CHANGER_UUID = "focus-changer@heartmire"
 _MOUSE_FOLLOWS_FOCUS_UUID = "mouse-follows-focus@crisidev.org"
+_KEYD_CONFIG = Path("/etc/keyd/default.conf")
 _DIRECTIONAL_FOCUS_BINDINGS = {"focus-left": "h", "focus-down": "j",
                                "focus-up": "k", "focus-right": "l"}
 
@@ -643,6 +644,15 @@ def disable_app_switcher():
     ok("Alt/Super+Tab no longer switch apps")
 
 
+def restrict_overview_key_to_right_super():
+    """Leave left Super as a pure modifier, so a stray tap doesn't open the overview."""
+    if not have("gsettings"):
+        return  # not a GNOME desktop
+
+    run(["gsettings", "set", "org.gnome.mutter", "overlay-key", "Super_R"])
+    ok("only a right Super tap opens the overview")
+
+
 def setup_directional_window_focus():
     """Bind Super+h/j/k/l to move focus to the window in that direction.
 
@@ -698,6 +708,42 @@ def setup_lock_screen_shortcut():
 
     _register_gnome_keybind("lock-screen", "Lock screen",
                             _LOCK_SCREEN_COMMAND, _LOCK_SCREEN_BINDING)
+
+
+def setup_key_remaps():
+    """Remap Super+q to a plain Esc via keyd.
+
+    GNOME can't map a key combo to another key, and an extension injecting Esc would
+    deliver Super+Esc (Mutter's own binding) since Super is still held. keyd rewrites
+    the evdev stream below the compositor, so it drops the modifier and works in
+    every app.
+    """
+    if OS != "Linux" or not _install_keyd():
+        return
+
+    source = DOTFILES_DIR / "keyd/default.conf"
+    if not _KEYD_CONFIG.is_file() or _KEYD_CONFIG.read_text() != source.read_text():
+        run(sudo_prefix() + ["install", "-Dm644", str(source), str(_KEYD_CONFIG)])
+    run(sudo_prefix() + ["systemctl", "enable", "--now", "keyd"])
+    if run(sudo_prefix() + ["keyd", "reload"]).returncode == 0:
+        ok("Super+q -> Esc")
+    else:
+        warn("keyd did not load its config; check `journalctl -u keyd`")
+
+
+def _install_keyd():
+    if have("keyd"):
+        return True
+
+    pm = pkg_manager()
+    if pm == "dnf":
+        run(sudo_prefix() + ["dnf", "copr", "enable", "-y", "alternateved/keyd"])
+    if pm_install("keyd"):
+        return True
+
+    warn("could not install keyd; Super+q stays unmapped")
+
+    return False
 
 
 def _install_shell_extension(uuid):
@@ -797,12 +843,16 @@ def main():
     setup_app_favorites()
     step("Unbinding the Alt/Super+Tab app switcher")
     disable_app_switcher()
+    step("Restricting the overview tap to right Super")
+    restrict_overview_key_to_right_super()
     step("Setting up Super+h/j/k/l directional window focus")
     setup_directional_window_focus()
     step("Making the mouse follow window focus")
     setup_mouse_follows_focus()
     step("Re-homing the lock screen on Super+Shift+L")
     setup_lock_screen_shortcut()
+    step("Remapping Super+q to Esc")
+    setup_key_remaps()
     if os.environ.get("DOTFILES_SKIP_SHELL"):
         warn("DOTFILES_SKIP_SHELL set; leaving ~/.zshrc hook to the wrapper installer")
     else:
