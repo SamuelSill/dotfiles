@@ -37,6 +37,14 @@ TEMPLATE_NODES = ("pane_template", "tab_template")
 # Nodes a workspace layout may declare that KDL only accepts at layout level, so
 # they are lifted out of the generated `tab` node instead of being spliced into it.
 LAYOUT_LEVEL_NODES = TEMPLATE_NODES + ("swap_tiled_layout", "swap_floating_layout")
+# A tab opened without swap layouts falls back to the session's, which zellij
+# re-applies whenever the tab's pane count changes, undoing the workspace's own
+# arrangement. One that never fits keeps the tab as laid out.
+INERT_SWAP_LAYOUT = """swap_tiled_layout name="workspace" {
+    tab min_panes=1000 {
+        pane
+    }
+}"""
 MINIMUM_PREVIEW_LINES = 8
 HEADING = "\033[1;38;2;137;180;250m"
 SUBDUED = "\033[38;2;108;112;134m"
@@ -126,8 +134,6 @@ def tab_body(default_layout, pane_nodes):
     if default_layout is None:
         return panes, []
 
-    # Swap layouts are deliberately left behind: zellij re-applies them whenever a
-    # tab's pane count changes, which would undo the workspace's own arrangement.
     templates, rest = partition_nodes(layout_nodes(default_layout), TEMPLATE_NODES)
     template = find_node(rest, "default_tab_template")
     if template is None:
@@ -144,6 +150,9 @@ def compose_layout(workspace, default_layout):
                                           LAYOUT_LEVEL_NODES)
     if not any(node_name(node) for node in body_nodes):
         die(f"{workspace['layout']} declares no panes")
+
+    if not any(node_name(node) == "swap_tiled_layout" for node in hoisted):
+        hoisted.append(INERT_SWAP_LAYOUT)
 
     body, default_templates = tab_body(default_layout,
                                        wrap_panes(body_nodes, workspace["setup"]))
