@@ -41,6 +41,12 @@ layout {
                 tab_normal            "#[fg=#7f849c,bg=#313244] {index} {name} #[bg=#181825] "
                 tab_active            "#[fg=#1e1e2e,bg=#89b4fa,bold] {index} {name} #[bg=#181825] "
                 tab_active_fullscreen "#[fg=#11111b,bg=#89dceb,bold] {index} {name} zoom #[bg=#181825] "
+
+                // zjstatus never fits tabs to the bar width, so when zoomed in the
+                // overflow clips the left side. Cap the visible window instead.
+                tab_display_count         "5"
+                tab_truncate_start_format "#[fg=#7f849c,bg=#181825] < +{count} "
+                tab_truncate_end_format   "#[fg=#7f849c,bg=#181825] +{count} > "
         }
     }
 
