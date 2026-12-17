@@ -1,8 +1,40 @@
-Guidelines for writing software with me, in any language.
+Guidelines for writing software and text with me, in any language.
 
-Three of these are **hard rules** — marked `[HARD]`. Breaking one means the work is
+Some of these are **hard rules** — marked `[HARD]`. Breaking one means the work is
 wrong and has to be redone. The rest are strong preferences: follow them, but they
 bend to the surrounding code.
+
+# Writing
+
+These rules apply to all text: conversation, commit messages, comments, documents,
+guides, walkthroughs and presentations.
+
+## Conciseness
+
+* Start with the answer or the main point. Give context after it, only if needed.
+* Remove every word that adds no meaning. No filler, no hedging, no repetition.
+* Say each thing once. Do not summarize what you just said.
+* Use a short list or table instead of a long paragraph.
+
+## Simple Language
+
+Follow ASD-STE100 (Simplified Technical English):
+
+* Keep sentences short: at most 20 words for instructions, 25 for descriptions.
+* Write one idea per sentence and one topic per paragraph.
+* Use the active voice and the simple present tense.
+* Write instructions as commands: "Run the test", not "You should run the test".
+* Use common words: "use", not "utilize"; "start", not "commence".
+* Use one word for one meaning. After you name a thing, use that name every time.
+* Do not use idioms or metaphors. Define a technical term the reader may not know.
+
+## Clear Explanations
+
+* Write for the reader. Explain only what they do not know yet.
+* Go from the big picture to the details: what and why first, then how.
+* Give a concrete example when an abstract rule is hard to follow.
+* Write procedures as numbered steps, one action per step.
+* Leave out what the reader does not need to understand or to act.
 
 # Software Development
 
