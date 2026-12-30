@@ -138,5 +138,9 @@
   {
     "name": "lg",
     "command": "nvim -c \"Lazygit! $@\""
+  },
+  {
+    "name": "td",
+    "command": "task-dashboard"
   }
 ]

@@ -832,11 +832,46 @@ def _register_gnome_keybind(key, name, command, binding):
     ok(f"GNOME shortcut '{name}' bound to {binding}")
 
 
+def install_task_dashboard():
+    """Put `task-dashboard` on PATH and tell every Claude session about it.
+
+    The hooks go to the user settings, not to the settings file of the `claude` alias,
+    so that sessions started from an IDE get them too. Claude Code also writes to this file,
+    so it is not stow-managed.
+    """
+    command = Path.home() / ".local/bin/task-dashboard"
+    command.parent.mkdir(parents=True, exist_ok=True)
+    if command.is_symlink():
+        command.unlink()
+
+    command.symlink_to(DOTFILES_DIR / "task-dashboard/cli.py")
+
+    _add_claude_hook("SessionStart", '"$HOME/.local/bin/task-dashboard" instructions')
+    _add_claude_hook("UserPromptSubmit", '"$HOME/.local/bin/task-dashboard" user-replied')
+
+
+def _add_claude_hook(event, command):
+    """Idempotently add a command hook to the user's Claude settings."""
+    settings_path = Path.home() / ".claude/settings.json"
+    settings = json.loads(settings_path.read_text()) if settings_path.exists() else {}
+    hook = {"type": "command", "command": command}
+    groups = settings.setdefault("hooks", {}).setdefault(event, [])
+    if any(hook in group.get("hooks", []) for group in groups):
+        ok(f"claude {event} hook: {command}")
+        return
+
+    groups.append({"hooks": [hook]})
+    settings_path.write_text(json.dumps(settings, indent=2) + "\n")
+    ok(f"added the claude {event} hook: {command}")
+
+
 def main():
     install_deps()
     step("Deploying config via stow")
     deploy_pkg(DOTFILES_DIR, "config")
     deploy_pkg(DOTFILES_DIR, "claude")
+    step("Installing the task dashboard")
+    install_task_dashboard()
     step("Setting up per-window keyboard layout")
     setup_per_window_input_source()
     step("Pinning the Super+1..9 app favorites")

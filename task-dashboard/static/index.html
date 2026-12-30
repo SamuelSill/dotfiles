@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tasks</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><rect width='16' height='16' rx='4' fill='%233b6fd4'/><path d='M4 8.5l2.5 2.5L12 5.5' stroke='white' stroke-width='2' fill='none'/></svg>">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main>
+    <header>
+      <h1>Tasks</h1>
+      <div class="buttons">
+        <button id="enable-notifications" hidden>Enable notifications</button>
+        <button id="new-task" class="primary" title="Shortcut: N">New task</button>
+      </div>
+    </header>
+    <div id="create"></div>
+    <p id="message" role="status" hidden></p>
+    <div id="sections"></div>
+  </main>
+  <script src="app.js"></script>
+</body>
+</html>
