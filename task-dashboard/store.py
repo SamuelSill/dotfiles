@@ -53,6 +53,9 @@ CREATE TABLE IF NOT EXISTS links (
     linked_at REAL NOT NULL,
     UNIQUE (task, kind, target, branch)
 );
+CREATE TABLE IF NOT EXISTS review_requests (
+    url TEXT PRIMARY KEY
+);
 """
 
 _PULL_REQUEST = re.compile(r"https://github\.com/([\w.-]+/[\w.-]+)/pull/(\d+)")
@@ -92,6 +95,33 @@ def parse_tickets(text):
             tickets.append(match.group(0).upper())
 
     return tickets
+
+
+def find_tickets(text):
+    """Return the ticket keys that a text mentions."""
+    return list(dict.fromkeys(match.upper() for match in _JIRA_KEY.findall(text)))
+
+
+def find_task_of_ticket(database, jira):
+    return database.execute(
+        "SELECT tasks.* FROM tasks JOIN tickets ON task = tasks.id WHERE jira = ?", (jira,)
+    ).fetchone()
+
+
+def find_task_of_link(database, target):
+    """Return the task that has a link, an open task first."""
+    return database.execute(
+        """SELECT tasks.* FROM tasks JOIN links ON task = tasks.id WHERE target = ?
+           ORDER BY done, tasks.id DESC""",
+        (target,),
+    ).fetchone()
+
+
+def find_pull_request(text):
+    """Return the URL of the pull request that a text starts with, or None."""
+    match = _PULL_REQUEST.match(text)
+
+    return match.group(0) if match else None
 
 
 def get_tickets(database, task_id):
@@ -178,9 +208,9 @@ def add_link(database, task_id, text):
 
 
 def _classify_link(text):
-    pull_request = _PULL_REQUEST.match(text)
+    pull_request = find_pull_request(text)
     if pull_request:
-        return "pull_request", pull_request.group(0), ""
+        return "pull_request", pull_request, ""
 
     if _SLACK_LINK.fullmatch(text):
         return "slack", text, ""

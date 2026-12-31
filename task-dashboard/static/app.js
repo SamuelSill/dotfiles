@@ -6,10 +6,13 @@ const SECTIONS = [
   { status: "in-progress", name: "In progress", emptyText: "Nothing is in progress." },
 ];
 const MESSAGE_DURATION = 5000;
+const SPLIT_SIDES = { left: "Left", none: "Not split", right: "Right" };
+const DEFAULT_SPLITS = { left: [], right: ["review"] };
 
 const expandedTasks = new Set();
 let editedTask = null;
 let isDoneListOpen = false;
+let splits = JSON.parse(localStorage.getItem("splits")) ?? DEFAULT_SPLITS;
 let tasks = [];
 let renderedState = "";
 let messageTimer;
@@ -80,7 +83,11 @@ async function refresh() {
     showMessage("");
   }
 
-  notifyAboutChanges(tasks, response.tasks);
+  const isFirstLoad = !renderedState;
+  if (!isFirstLoad) {
+    notifyAboutChanges(tasks, response.tasks);
+  }
+
   tasks = response.tasks;
   const state = JSON.stringify(tasks);
   if (state !== renderedState && !isUserTyping()) {
@@ -93,10 +100,14 @@ function notifyAboutChanges(previousTasks, currentTasks) {
     return;
   }
 
-  const inProgress = new Set(previousTasks.filter((task) => task.status === "in-progress").map((task) => task.id));
+  const alreadyWaiting = new Set(previousTasks.filter(needsUser).map((task) => task.id));
   currentTasks
-    .filter((task) => task.status !== "in-progress" && !task.done && inProgress.has(task.id))
+    .filter((task) => needsUser(task) && !alreadyWaiting.has(task.id))
     .forEach(notifyAboutTask);
+}
+
+function needsUser(task) {
+  return task.status !== "in-progress" && !task.done;
 }
 
 function notifyAboutTask(task) {
@@ -127,9 +138,7 @@ function render() {
   const openTasks = tasks.filter((task) => !task.done);
   const doneTasks = tasks.filter((task) => task.done);
   const sections = document.getElementById("sections");
-  sections.replaceChildren(
-    ...SECTIONS.map((section) => renderSection(section, openTasks.filter((task) => task.status === section.status))),
-  );
+  sections.replaceChildren(renderSplits(openTasks));
   if (doneTasks.length) {
     sections.append(renderDoneTasks(doneTasks));
   }
@@ -138,6 +147,77 @@ function render() {
   if (focusKey) {
     sections.querySelector(`[data-key="${focusKey}"]`)?.focus();
   }
+}
+
+function renderSplits(openTasks) {
+  const tasksOfType = (type) => openTasks.filter((task) => task.type === type);
+  const hasTasks = (type) => tasksOfType(type).length > 0;
+  const left = splits.left.filter(hasTasks);
+  const right = splits.right.filter(hasTasks);
+  const splitTypes = [...left, ...right];
+  const isUnsplit = splitTypes.length === 0;
+  const otherTasks = openTasks.filter((task) => !splitTypes.includes(task.type));
+  const renderTypeSplit = (type) => renderSplit(TASK_TYPES[type], tasksOfType(type), `single-type ${type}`);
+
+  return element(
+    "div",
+    { className: "splits" },
+    ...left.map(renderTypeSplit),
+    (isUnsplit || otherTasks.length > 0) && renderSplit(!isUnsplit && "Other tasks", otherTasks),
+    ...right.map(renderTypeSplit),
+  );
+}
+
+function renderSplit(name, splitTasks, className = "") {
+  const heading = name && element("h2", { className: "split-name" }, name, element("span", { textContent: splitTasks.length }));
+  const sections = SECTIONS.map(
+    (section) => renderSection(section, splitTasks.filter((task) => task.status === section.status)),
+  );
+
+  return element("div", { className: `split ${className}` }, heading, ...sections);
+}
+
+function toggleSplitArranger() {
+  const arranger = document.getElementById("splits");
+  arranger.hidden = !arranger.hidden;
+  document.getElementById("arrange-splits").ariaExpanded = String(!arranger.hidden);
+  arranger.replaceChildren(
+    element("p", { className: "empty", textContent: "Show a task type in its own split, while it has open tasks." }),
+    ...Object.keys(TASK_TYPES).map(renderSplitChoice),
+  );
+}
+
+function renderSplitChoice(type) {
+  const currentSide = ["left", "right"].find((side) => splits[side].includes(type)) ?? "none";
+  const choices = Object.entries(SPLIT_SIDES).map(([side, name]) => element(
+    "label",
+    {},
+    element("input", {
+      type: "radio",
+      name: `split-${type}`,
+      checked: side === currentSide,
+      onchange: () => moveSplit(type, side),
+    }),
+    name,
+  ));
+
+  return element(
+    "div",
+    { className: `split-choice ${type}`, role: "group", ariaLabel: TASK_TYPES[type] },
+    element("span", { className: "split-type", textContent: TASK_TYPES[type] }),
+    element("div", { className: "types" }, ...choices),
+  );
+}
+
+function moveSplit(type, side) {
+  const left = splits.left.filter((other) => other !== type);
+  const right = splits.right.filter((other) => other !== type);
+  splits = {
+    left: side === "left" ? [type, ...left] : left,
+    right: side === "right" ? [...right, type] : right,
+  };
+  localStorage.setItem("splits", JSON.stringify(splits));
+  render();
 }
 
 function renderSection({ status, name, emptyText }, sectionTasks) {
@@ -156,9 +236,9 @@ function renderTable(tableTasks) {
     element(
       "div",
       { className: "cells" },
-      element("span", { className: "column", textContent: "Type" }),
-      element("span", { className: "column", textContent: "Title" }),
-      element("span", { className: "column", textContent: "Status" }),
+      element("span", { className: "column type-cell", textContent: "Type" }),
+      element("span", { className: "column title-cell", textContent: "Title" }),
+      element("span", { className: "column activity-cell", textContent: "Status" }),
       element(
         "div",
         { className: "branches" },
@@ -189,9 +269,9 @@ function renderTask(task) {
   const toggle = element(
     "button",
     { className: "toggle cells", ariaExpanded: String(isExpanded), onclick: () => toggleTask(task.id) },
-    element("span", { className: "type", textContent: TASK_TYPES[task.type] }),
-    element("span", { className: "title", textContent: task.title, title: task.title }),
-    element("span", { className: "activity", textContent: task.activity, title: task.activity }),
+    element("span", { className: "type type-cell", textContent: TASK_TYPES[task.type] }),
+    element("span", { className: "title title-cell", textContent: task.title, title: task.title }),
+    element("span", { className: "activity activity-cell", textContent: task.activity, title: task.activity }),
     renderBranches(task.branches, isExpanded),
   );
   toggle.dataset.key = `task-${task.id}`;
@@ -436,6 +516,7 @@ async function createTask(fields) {
   }
 }
 
+document.getElementById("arrange-splits").addEventListener("click", toggleSplitArranger);
 document.getElementById("new-task").addEventListener("click", () => openCreator());
 document.addEventListener("paste", createFromPastedLink);
 document.addEventListener("keydown", (event) => {

@@ -1,7 +1,7 @@
 ---
 name: task-dashboard
 description: Attach this session to the user's task dashboard. Use when the user asks to track this session on the dashboard, to attach it to a task, to remove it from its task, or to pass ownership of a task between sessions.
-argument-hint: "[task id | Jira key]"
+argument-hint: "[task id | Jira key | PR URL]"
 ---
 
 # Attach This Session to the Task Dashboard

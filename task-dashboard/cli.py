@@ -27,7 +27,8 @@ The user tracks their work on a local task dashboard. Keep this session's task c
 a quick question), run `task-dashboard attach <id or Jira key>` if a task below matches. Otherwise run \
 `task-dashboard create --type review|implementation|research|slack --title "<title>" [--jira KEY...]`. \
 The title is an emoji for the subject and a name of 2 to 4 words, such as "📊 Tasks Dashboard" or \
-"📸 Screenshot Capture State". Leave out the action and the details.
+"📸 Screenshot Capture State". Leave out the action and the details. For a review, first try \
+`task-dashboard attach <pull request URL>`: the dashboard adds requested reviews by itself.
 - A task is one piece of work, usually with one Jira ticket. If another ticket belongs to the same \
 work (such as a subtask, or the same change in another repository), add it to the task with \
 `task-dashboard update --jira KEY`. If the ticket is separate work, attach or create again.
@@ -71,10 +72,15 @@ def _find_task(database, reference):
     if reference.lstrip("#").isdigit():
         return store.get_task(database, int(reference.lstrip("#")))
 
-    for jira in store.parse_tickets(reference):
-        ticket = database.execute("SELECT task FROM tickets WHERE jira = ?", (jira,)).fetchone()
-        if ticket:
-            return store.get_task(database, ticket["task"])
+    pull_request = store.find_pull_request(reference)
+    if pull_request:
+        task = store.find_task_of_link(database, pull_request)
+    else:
+        tasks = [store.find_task_of_ticket(database, jira) for jira in store.parse_tickets(reference)]
+        task = next(filter(None, tasks), None)
+
+    if task:
+        return task
 
     raise DashboardError(f"No task for {reference}")
 
@@ -339,7 +345,7 @@ def _parse_arguments():
     add_command("list", list_tasks, "list the open tasks")
 
     command = add_command("show", show, "show this session's task, or another task")
-    command.add_argument("task", nargs="?", help="task id or Jira key")
+    command.add_argument("task", nargs="?", help="task id, Jira key or pull request URL")
 
     command = add_command("create", create, "create a task that this session owns")
     command.add_argument("--type", required=True, choices=store.TASK_TYPES)
@@ -347,7 +353,7 @@ def _parse_arguments():
     command.add_argument("--jira", nargs="+", action="extend", default=[], metavar="KEY")
 
     command = add_command("attach", attach, "attach this session to a task")
-    command.add_argument("task", help="task id or Jira key")
+    command.add_argument("task", help="task id, Jira key or pull request URL")
     command.add_argument("--take-ownership", action="store_true", help="replace a live owner")
 
     command = add_command("handoff", handoff, "give this session's task to another session")

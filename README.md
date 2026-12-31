@@ -40,10 +40,16 @@ Then remove the `# >>> dotfiles hook >>>` block from `~/.zshrc`.
   at the start tells the kind of status.
 - A code review task that has PRs waits for you while a review is requested from you by name. Team
   requests do not count.
+- A pull request that requests your review by name becomes a task within about a minute, while the
+  dashboard is open in a tab. If you close the task, it comes back only after a new request. A review
+  without an owner session closes when its pull requests are merged or closed.
+- **Split view** shows a task type in its own split, to the left or the right of the other tasks.
+  Code reviews are on the right by default. A split is hidden while it has no open tasks. The browser
+  remembers the choice.
 - **Enable notifications** makes the browser notify you when a task starts to need attention. It works
   while the dashboard is open in a tab, also in the background.
 - The `SessionStart` hook tells each Claude session to create or update its task through the
-  `task-dashboard` command. `/task-dashboard [id | Jira key]` attaches a session that is already open.
+  `task-dashboard` command. `/task-dashboard [id | Jira key | PR URL]` attaches a session that is already open.
 - A session opens where it already runs: its zellij pane, else a new tab in the open zellij session,
   else a new `kitty` window. GNOME does not let the dashboard raise the terminal window itself.
 - One session owns a task, and only the owner updates it. `task-dashboard handoff <session id>`

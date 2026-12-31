@@ -15,6 +15,7 @@ from pathlib import Path
 from urllib.parse import urlsplit
 
 import ownership
+import reviews
 import sessions
 import slack
 import steps
@@ -61,7 +62,7 @@ class LiveSessions:
 
 
 class LinkRefresher:
-    """Keeps pull request states and branch URLs current while a viewer is connected."""
+    """Keeps pull requests, review requests and branch URLs current while a viewer is connected."""
 
     def __init__(self):
         self._viewed_at = float("-inf")
@@ -97,8 +98,22 @@ class LinkRefresher:
                 for name, value in changes.items():
                     database.execute(f"UPDATE links SET {name} = ? WHERE id = ?", (value, link["id"]))
 
+            reviews.close_ended_reviews(database)
+
         if everything:
+            self._add_requested_reviews()
             self._refreshed_at = time.monotonic()
+
+    def _add_requested_reviews(self):
+        try:
+            pull_requests = _run_gh(
+                "search", "prs", "user-review-requested:@me", "--state=open", "--limit=100", "--json=url,title"
+            )
+        except (OSError, ValueError, subprocess.SubprocessError):
+            return
+
+        with store.open_database() as database:
+            reviews.add_requested_reviews(database, pull_requests)
 
     def _read_link_details(self, link):
         """Return the link's columns to change."""
