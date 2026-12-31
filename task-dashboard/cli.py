@@ -50,7 +50,8 @@ tests". Emojis: 🔍 investigate, 📝 plan or document, ✏️ write code, 🔨
 🚀 push or deploy, ⏳ wait for CI or another person.
 - Run `task-dashboard ask "<what you need>"` before you end a turn that waits for the user, also when \
 your background work continues. Use at most 8 words after an emoji, such as "✋ Approve the migration \
-plan?". Emojis: ❓ question, ✋ approval, 👀 result to review. The user's next message clears it.
+plan?". Emojis: ❓ question, ✋ approval, 👀 result to review. The user's next message clears it. \
+Do not run it when the work only waits for another person's review: the dashboard shows that by itself.
 - Only the owner session updates a task. If `attach` reports another live owner, ask the user before \
 you use `--take-ownership`. To give a task away, run `task-dashboard handoff <session id>`.
 The dashboard detects by itself whether a session runs or waits."""

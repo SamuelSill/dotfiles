@@ -49,6 +49,8 @@ CREATE TABLE IF NOT EXISTS links (
     state TEXT,
     url TEXT,
     review_requested INTEGER,
+    awaited_reviewers TEXT,
+    new_reviewers TEXT,
     head_branch TEXT,
     linked_at REAL NOT NULL,
     UNIQUE (task, kind, target, branch)

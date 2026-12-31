@@ -40,6 +40,9 @@ Then remove the `# >>> dotfiles hook >>>` block from `~/.zshrc`.
   at the start tells the kind of status.
 - A code review task that has PRs waits for you while a review is requested from you by name. Team
   requests do not count.
+- A task whose open PRs all wait for a review from someone you requested by name is in progress. It
+  needs your attention when that person submits a review. If its session asks you something
+  meanwhile, it partially requires attention.
 - A pull request that requests your review by name becomes a task within about a minute, while the
   dashboard is open in a tab. If you close the task, it comes back only after a new request. A review
   without an owner session closes when its pull requests are merged or closed.

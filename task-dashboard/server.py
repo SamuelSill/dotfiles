@@ -9,11 +9,12 @@ import time
 import unicodedata
 import webbrowser
 from concurrent.futures import ThreadPoolExecutor
-from functools import cache, partial
+from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import urlsplit
 
+import github
 import ownership
 import reviews
 import sessions
@@ -106,10 +107,8 @@ class LinkRefresher:
 
     def _add_requested_reviews(self):
         try:
-            pull_requests = _run_gh(
-                "search", "prs", "user-review-requested:@me", "--state=open", "--limit=100", "--json=url,title"
-            )
-        except (OSError, ValueError, subprocess.SubprocessError):
+            pull_requests = github.find_requested_reviews()
+        except github.FAILURES:
             return
 
         with store.open_database() as database:
@@ -125,27 +124,9 @@ class LinkRefresher:
             }
 
         try:
-            pull_request = _run_gh("pr", "view", link["target"], "--json", "title,state,reviewRequests,headRefName")
-            reviewers = [request.get("login") for request in pull_request["reviewRequests"]]
-
-            return {
-                "title": pull_request["title"],
-                "state": pull_request["state"],
-                "head_branch": pull_request["headRefName"],
-                "review_requested": self._github_login() in reviewers,
-            }
-        except (OSError, ValueError, subprocess.SubprocessError):
+            return github.read_pull_request(link["target"])
+        except github.FAILURES:
             return {"state": link["state"] or "UNKNOWN"}
-
-    @cache
-    def _github_login(self):
-        return _run_gh("api", "user")["login"]
-
-
-def _run_gh(*arguments):
-    result = subprocess.run(["gh", *arguments], capture_output=True, text=True, timeout=20, check=True)
-
-    return json.loads(result.stdout)
 
 
 def _branch_url(repository, branch):
@@ -209,16 +190,19 @@ def _task_status(task, task_sessions, open_pull_requests):
     if not _needs_user(task, task_sessions, open_pull_requests):
         return "in-progress"
 
-    return "partial-attention" if is_running else "needs-attention"
+    return "partial-attention" if is_running or _is_awaiting_review(open_pull_requests) else "needs-attention"
 
 
 def _needs_user(task, task_sessions, open_pull_requests):
-    if any(session["asksUser"] for session in task_sessions):
+    if any(session["asksUser"] or session["dialog"] for session in task_sessions):
         return True
 
     is_review_requested = _is_review_requested(task, open_pull_requests)
     if is_review_requested is not None:
         return is_review_requested
+
+    if _is_awaiting_review(open_pull_requests):
+        return False
 
     is_running = any(session["running"] for session in task_sessions)
 
@@ -232,6 +216,16 @@ def _is_review_requested(task, open_pull_requests):
         return None
 
     return any(review_requests)
+
+
+def _is_awaiting_review(open_pull_requests):
+    return bool(open_pull_requests) and all(link["awaited_reviewers"] for link in open_pull_requests)
+
+
+def _join_reviewers(open_pull_requests, column):
+    names = ", ".join(link[column] for link in open_pull_requests if link[column])
+
+    return ", ".join(dict.fromkeys(names.split(", ")))
 
 
 def _describe_activity(task, task_sessions, open_pull_requests):
@@ -253,6 +247,13 @@ def _describe_activity(task, task_sessions, open_pull_requests):
     is_review_requested = _is_review_requested(task, open_pull_requests)
     if is_review_requested is not None:
         return "👀 Your review is requested" if is_review_requested else "⏳ Waiting for the author"
+
+    new_reviewers = _join_reviewers(open_pull_requests, "new_reviewers")
+    if new_reviewers:
+        return f"👀 New review from {new_reviewers}"
+
+    if _is_awaiting_review(open_pull_requests):
+        return f"⏳ Waiting for a review from {_join_reviewers(open_pull_requests, 'awaited_reviewers')}"
 
     if any(session["waiting"] for session in task_sessions):
         return "💬 Waiting for your next message"
